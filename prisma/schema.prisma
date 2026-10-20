@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("USER")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions   Session[]
+  audits     PasswordAudit[]
+  batches    BatchAudit[]
+  generators GeneratedPassword[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model PasswordAudit {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  password    String
+  score       Int
+  scoreLabel  String
+  crackTime   String
+  sha1        String?
+  sha256      String?
+  sha512      String?
+  breached    Boolean  @default(false)
+  breachCount Int      @default(0)
+  nist        Boolean  @default(false)
+  pci         Boolean  @default(false)
+  iso         Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model BatchAudit {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fileName  String
+  total     Int
+  results   String
+  createdAt DateTime @default(now())
+}
+
+model GeneratedPassword {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  password    String
+  length      Int
+  includeUpper     Boolean @default(true)
+  includeNumbers   Boolean @default(true)
+  includeSymbols   Boolean @default(true)
+  createdAt DateTime @default(now())
+}

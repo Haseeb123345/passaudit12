@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "buildCommand": "npm run deploy:build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "regions": ["iad1"],
+  "env": {
+    "DATABASE_URL": "@passaudit_database_url",
+    "JWT_SECRET": "@passaudit_jwt_secret",
+    "NEXTAUTH_URL": "@passaudit_nextauth_url",
+    "NODE_ENV": "production"
+  }
+}

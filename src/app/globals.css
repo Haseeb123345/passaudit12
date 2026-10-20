@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* ============================================================
+   HACKER / CYBER VIBES
+   ============================================================ */
+
+/* Matrix digital rain background */
+.matrix-rain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.matrix-rain canvas {
+  display: block;
+}
+
+/* CRT scanline overlay */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0) 50%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.12)
+  );
+  background-size: 100% 4px;
+}
+
+/* Vignette */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    transparent 25%,
+    rgba(0, 0, 0, 0.4) 90%
+  );
+}
+
+/* Glitch text animation */
+.glitch-text {
+  position: relative;
+  color: #00f0ff;
+}
+
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.glitch-text::before {
+  left: 2px;
+  text-shadow: -1px 0 #ff00ff;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim-1 3s infinite linear alternate-reverse;
+}
+
+.glitch-text::after {
+  left: -2px;
+  text-shadow: -1px 0 #00f0ff;
+  clip: rect(44px, 450px, 56px, 0);
+  animation: glitch-anim-2 2.5s infinite linear alternate-reverse;
+}
+
+@keyframes glitch-anim-1 {
+  0% { clip: rect(12px, 9999px, 14px, 0); }
+  2% { clip: rect(87px, 9999px, 2px, 0); }
+  4% { clip: rect(4px, 9999px, 89px, 0); }
+  6% { clip: rect(56px, 9999px, 1px, 0); }
+  8% { clip: rect(1px, 9999px, 67px, 0); }
+  10% { clip: rect(89px, 9999px, 3px, 0); }
+  12% { clip: rect(2px, 9999px, 78px, 0); }
+  14% { clip: rect(78px, 9999px, 5px, 0); }
+  16% { clip: rect(4px, 9999px, 12px, 0); }
+  18% { clip: rect(12px, 9999px, 2px, 0); }
+  20% { clip: rect(9999px, 9999px, 1px, 0); }
+  100% { clip: rect(1px, 9999px, 9999px, 0); }
+}
+
+@keyframes glitch-anim-2 {
+  0% { clip: rect(11px, 9999px, 34px, 0); }
+  2% { clip: rect(2px, 9999px, 9px, 0); }
+  4% { clip: rect(89px, 9999px, 7px, 0); }
+  6% { clip: rect(45px, 9999px, 8px, 0); }
+  8% { clip: rect(7px, 9999px, 23px, 0); }
+  10% { clip: rect(23px, 9999px, 1px, 0); }
+  12% { clip: rect(1px, 9999px, 45px, 0); }
+  14% { clip: rect(45px, 9999px, 23px, 0); }
+  16% { clip: rect(23px, 9999px, 78px, 0); }
+  18% { clip: rect(78px, 9999px, 2px, 0); }
+  20% { clip: rect(9999px, 9999px, 1px, 0); }
+  100% { clip: rect(1px, 9999px, 9999px, 0); }
+}
+
+/* Terminal cursor blink */
+.terminal-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  background: #00f0ff;
+  animation: blink 1s infinite;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* HUD corner brackets */
+.hud-corner {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #00f0ff;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.hud-corner-tl { top: 0; left: 0; border-right: none; border-bottom: none; }
+.hud-corner-tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+.hud-corner-bl { bottom: 0; left: 0; border-right: none; border-top: none; }
+.hud-corner-br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+/* Cyber panel border */
+.cyber-panel {
+  position: relative;
+  background: #0f1c33;
+  border: 1px solid #00f0ff;
+  box-shadow: 0 0 25px rgba(0, 240, 255, 0.2);
+  backdrop-filter: blur(6px);
+}
+
+.cyber-panel::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  right: -1px;
+  bottom: -1px;
+  border: 1px solid transparent;
+  border-top: 1px solid #00f0ff;
+  border-left: 1px solid #00f0ff;
+  z-index: -1;
+  opacity: 0.3;
+  animation: border-pulse 3s infinite alternate;
+}
+
+@keyframes border-pulse {
+  0% { opacity: 0.3; }
+  100% { opacity: 0.8; }
+}
+
+/* Glitch button hover */
+.glitch-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.glitch-btn:hover {
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.glitch-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 240, 255, 0.2),
+    transparent
+  );
+  transition: 0.5s;
+}
+
+.glitch-btn:hover::before {
+  left: 100%;
+}
+
+/* System notification toast */
+.system-toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  background: #0a1428;
+  border: 1px solid #00f0ff;
+  color: #00f0ff;
+  padding: 12px 16px;
+  font-family: monospace;
+  font-size: 12px;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+  animation: toast-slide 0.5s ease-out;
+}
+
+.system-toast.alert {
+  border-color: #ff0040;
+  color: #ff0040;
+  box-shadow: 0 0 20px rgba(255, 0, 64, 0.3);
+}
+
+.system-toast.success {
+  border-color: #00ff40;
+  color: #00ff40;
+  box-shadow: 0 0 20px rgba(0, 255, 64, 0.3);
+}
+
+@keyframes toast-slide {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* ASCII / binary decorative text */
+.binary-text {
+  font-family: monospace;
+  color: rgba(0, 240, 255, 0.3);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+/* Terminal typewriter effect */
+.typewriter {
+  overflow: hidden;
+  border-right: 2px solid #00f0ff;
+  white-space: nowrap;
+  animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: #00f0ff; }
+}
+
+/* Neo-brutalism accent for hacker feel */
+.cyber-accent {
+  box-shadow: 4px 4px 0 #00f0ff;
+  border: 2px solid #000;
+}
+
+/* Red alert accent */
+.red-alert {
+  box-shadow: 4px 4px 0 #ff0040;
+  border: 2px solid #000;
+}
+
+/* Selection highlight */
+::selection {
+  background: #00f0ff;
+  color: #000;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a1428;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #00f0ff;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #00b8d4;
+}
+
+/* Utility classes */
+.text-cyber { color: #00f0ff; }
+.text-cyber-alert { color: #ff0040; }
+.text-cyber-success { color: #00ff40; }
+.bg-cyber-panel { background: #0f1c33; }
+.border-cyber { border: 1px solid #00f0ff; }
+
+/* Data stream numbers */
+.data-stream {
+  font-family: monospace;
+  color: rgba(0, 240, 255, 0.4);
+  font-size: 10px;
+  animation: data-scroll 10s linear infinite;
+}
+
+@keyframes data-scroll {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+
+/* Radar sweep */
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 50%;
+  animation: radar 4s linear infinite;
+  opacity: 0.3;
+}
+
+@keyframes radar {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Access denied / granted pulse */
+.access-pulse {
+  animation: access-pulse 2s infinite;
+}
+
+@keyframes access-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.4); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 10px rgba(0, 240, 255, 0); }
+}
