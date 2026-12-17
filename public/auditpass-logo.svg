@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="AuditPass Pro logo">
+  <defs>
+    <linearGradient id="apGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.55" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="apShield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c2a45"/>
+      <stop offset="1" stop-color="#061529"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shield -->
+  <path d="M64 8 112 26v38c0 30-21 47-48 58C37 111 16 94 16 64V26Z" fill="url(#apShield)" stroke="url(#apGrad)" stroke-width="4"/>
+  <path d="M64 19 101 33v31c0 24-16 38-37 47-21-9-37-23-37-47V33Z" fill="none" stroke="#22d3ee" stroke-opacity="0.4" stroke-width="1.6"/>
+
+  <!-- Keyhole -->
+  <circle cx="64" cy="56" r="13" fill="none" stroke="url(#apGrad)" stroke-width="4"/>
+  <path d="M59 66h10l-3.4 17h-3.2Z" fill="url(#apGrad)"/>
+
+  <!-- Circuit ticks -->
+  <path d="M30 44h9M89 44h9M30 84h9M89 84h9" stroke="#67e8f9" stroke-opacity="0.65" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="27" cy="44" r="2.4" fill="#67e8f9"/>
+  <circle cx="101" cy="44" r="2.4" fill="#67e8f9"/>
+  <circle cx="27" cy="84" r="2.4" fill="#67e8f9"/>
+  <circle cx="101" cy="84" r="2.4" fill="#67e8f9"/>
+</svg>

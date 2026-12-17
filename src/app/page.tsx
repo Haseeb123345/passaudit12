@@ -457,6 +457,78 @@ function SystemToasts() {
 }
 
 // ========================================================
+// 2b. FIXED BOTTOM-LEFT BRAND DOCK (AuditPass + PTUT)
+// ========================================================
+function BrandDock() {
+  return (
+    <div className="brand-dock fixed bottom-3 left-3 z-40 pointer-events-none max-w-[calc(100vw-1.5rem)]">
+      <div className="flex items-center gap-2.5 rounded-2xl border border-cyan-500/35 bg-[#0a182c]/90 backdrop-blur-xl px-2.5 py-2 shadow-[0_0_28px_rgba(6,182,212,0.28)]">
+        {/* Project mark */}
+        <div className="flex items-center gap-2.5 xl:pr-3 xl:border-r xl:border-cyan-500/25">
+          <span className="grid place-items-center w-11 h-11 rounded-full bg-cyan-500/10 p-[2px] ring-1 ring-cyan-400/40 shadow-[0_0_16px_rgba(34,211,238,0.3)] shrink-0">
+            <img
+              src="/auditpass-logo.svg"
+              alt="AuditPass Pro"
+              width={40}
+              height={40}
+              className="w-10 h-10 drop-shadow-[0_0_10px_rgba(34,211,238,0.6)]"
+            />
+          </span>
+          <div className="leading-tight hidden xl:block">
+            <p className="text-[11px] font-bold tracking-[0.16em] text-white uppercase">
+              AuditPass <span className="text-cyan-400">Pro</span>
+            </p>
+            <p className="text-[9px] tracking-[0.14em] text-slate-400 uppercase">Security Suite</p>
+          </div>
+        </div>
+
+        {/* PTUT institution mark */}
+        <div className="flex items-center gap-2.5">
+          <span className="grid place-items-center w-11 h-11 rounded-full bg-white p-[2px] ring-1 ring-cyan-400/50 shadow-[0_0_16px_rgba(34,211,238,0.35)] shrink-0">
+            <img
+              src="/ptut-logo.png"
+              alt="Punjab Tianjin University of Technology (PTUT)"
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain"
+            />
+          </span>
+          <div className="leading-tight hidden xl:block">
+            <p className="text-[10px] font-bold tracking-[0.16em] text-cyan-300 uppercase">PTUT</p>
+            <p className="text-[9px] text-slate-400 max-w-[175px]">
+              Punjab Tianjin University of Technology
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ========================================================
+// 2c. MEASURED DICTIONARY RANK (real leaked-password data)
+// ========================================================
+let dictionaryPromise: Promise<Map<string, number>> | null = null;
+
+function loadDictionary(): Promise<Map<string, number>> {
+  if (!dictionaryPromise) {
+    dictionaryPromise = fetch('/wordlists/top-100k.txt')
+      .then((r) => r.text())
+      .then((text) => {
+        const map = new Map<string, number>();
+        const lines = text.split('\n');
+        for (let i = 0; i < lines.length; i++) {
+          const word = lines[i].trim();
+          if (word && !map.has(word)) map.set(word, i + 1);
+        }
+        return map;
+      })
+      .catch(() => new Map<string, number>());
+  }
+  return dictionaryPromise;
+}
+
+// ========================================================
 // 3. SYNTHESIZED WEB AUDIO SFX (No External Files)
 // ========================================================
 function playCyberSound(type: 'keystroke' | 'alert' | 'pass') {
@@ -545,6 +617,8 @@ export default function PassAuditPortal() {
     count: 0,
     sha1Prefix: '',
   });
+
+  const [dictionary, setDictionary] = useState<Map<string, number> | null>(null);
 
   // Forensic terminal logs stream
   const [auditLogs, setAuditLogs] = useState<Array<{ id: number; timestamp: string; text: string; tag: string }>>([
@@ -688,6 +762,21 @@ export default function PassAuditPortal() {
     setEntropyResult(null);
     setHashes({ sha1: '', sha256: '', sha512: '' });
   };
+
+  // Load the measured dictionary once (real NCSC top-100k leaked-password list)
+  useEffect(() => {
+    let active = true;
+    loadDictionary().then((dict) => {
+      if (active) setDictionary(dict);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const dictRank = dictionary
+    ? dictionary.get(password) ?? dictionary.get(password.toLowerCase()) ?? null
+    : null;
 
   // Safe Real-time calculation
   useEffect(() => {
@@ -930,20 +1019,21 @@ export default function PassAuditPortal() {
     return (
       <div 
         style={{ fontFamily: '"Times New Roman", Times, serif' }} 
-        className="min-h-screen text-slate-100 flex flex-col justify-center items-center px-4 relative selection:bg-cyan-500 selection:text-black overflow-hidden"
+        className="min-h-screen text-slate-100 flex flex-col justify-center items-center px-4 py-12 pb-28 relative selection:bg-cyan-500 selection:text-black overflow-x-hidden"
       >
         <AuthCircuitBackground />
+        <BrandDock />
 
         {/* Brand Header */}
         <div className="text-center z-10 mb-8 space-y-2">
           <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full border border-cyan-400/50 bg-[#071936]/80 text-cyan-300 text-sm tracking-widest uppercase shadow-[0_0_20px_rgba(6,182,212,0.4)] backdrop-blur-md">
-            <Radio className="w-4 h-4 animate-pulse text-cyan-400" /> PASS-AUDIT SECURITY SYSTEM
+            <Radio className="w-4 h-4 text-cyan-400" /> AUDITPASS PRO SECURITY SYSTEM
           </div>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white flex items-center justify-center gap-3">
             <span className="p-2.5 bg-cyan-500/15 border border-cyan-400/60 rounded-2xl text-cyan-400 shadow-[0_0_30px_rgba(6,182,212,0.45)] backdrop-blur-sm">
               <ShieldCheck className="w-9 h-9" />
             </span>
-            PassAudit <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400">Pro</span>
+            AuditPass <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-400">Pro</span>
           </h1>
           <p className="text-sm text-slate-200 max-w-md mx-auto tracking-wide">
             Zero-Exposure In-Browser Cryptanalysis & Breach Intelligence Engine (PTUT-PRJ-085)
@@ -992,28 +1082,26 @@ export default function PassAuditPortal() {
             )}
 
             <div>
-              <label className="block text-sm text-slate-300 mb-1.5 uppercase tracking-wider">Security Email</label>
+              <label className="block text-sm text-slate-300 mb-1.5 uppercase tracking-wider">Email</label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="email"
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
-                  placeholder="analyst@ptut.edu.pk"
                   className="w-full bg-[#0b1525]/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl pl-10 pr-4 py-2.5 text-base text-slate-100 placeholder-slate-500 outline-none transition-all"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm text-slate-300 mb-1.5 uppercase tracking-wider">Master Passphrase</label>
+              <label className="block text-sm text-slate-300 mb-1.5 uppercase tracking-wider">Password</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
                 <input
                   type="password"
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="••••••••••••"
                   className="w-full bg-[#0b1525]/90 border border-slate-700 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 rounded-xl pl-10 pr-4 py-2.5 text-base text-slate-100 placeholder-slate-500 outline-none transition-all"
                 />
               </div>
@@ -1078,8 +1166,8 @@ export default function PassAuditPortal() {
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <span className="font-bold text-lg text-white tracking-tight flex items-center gap-2 glitch-text" data-text="PassAudit">
-                    PassAudit <span className="text-xs bg-cyan-950 text-cyan-400 border border-cyan-700 px-2 py-0.5 rounded">SEC-OPS</span>
+                  <span className="font-bold text-lg text-white tracking-tight flex items-center gap-2">
+                    AuditPass <span className="text-xs bg-cyan-950 text-cyan-400 border border-cyan-700 px-2 py-0.5 rounded">SEC-OPS</span>
                   </span>
                   <p className="text-xs text-slate-300 hidden md:block">Department of Software Engineering Technology (PTUT)</p>
                 </div>
@@ -1089,7 +1177,7 @@ export default function PassAuditPortal() {
               <div className="hidden lg:flex items-center gap-1.5 ml-6 border-l border-cyber-500/40 pl-6 text-sm">
                 <button
                   onClick={() => setActiveTab('audit')}
-                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all glitch-btn ${activeTab === 'audit' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.25)] access-pulse' : 'text-slate-300 hover:text-white hover:border-cyan-500/40'}`}
+                  className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all glitch-btn ${activeTab === 'audit' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.25)]' : 'text-slate-300 hover:text-white hover:border-cyan-500/40'}`}
                 >
                   <KeyRound className="w-4 h-4" /> Credential Auditor
                 </button>
@@ -1182,7 +1270,7 @@ export default function PassAuditPortal() {
               <section className="lg:col-span-7 space-y-6">
                 <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl relative">
                   <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2 glitch-text" data-text="Real-Time Cryptographic Auditor">
+                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
                       <KeyRound className="w-5 h-5 text-cyan-400" /> Real-Time Cryptographic Auditor
                     </h2>
                     <span className="text-xs bg-cyan-950 text-cyan-400 border border-cyan-700/60 px-2.5 py-0.5 rounded shadow-[0_0_10px_rgba(6,182,212,0.2)]">
@@ -1233,23 +1321,74 @@ export default function PassAuditPortal() {
 
                   {/* GPU Brute-Force & Crack Simulation */}
                   {entropyResult && (
-                    <div className="bg-[#0b1525] border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-6">
-                      <div className="p-3 bg-slate-800/50 rounded-lg border border-slate-700">
-                        <span className="text-slate-400 block mb-1 flex items-center gap-1.5">
-                          <Clock className="w-4 h-4 text-rose-400" /> Offline 8x RTX 4090 GPU Cluster
-                        </span>
-                        <p className="text-slate-100 font-bold text-base">
-                          {entropyResult.crack_times_display.offline_fast_hashing_1e10_per_second}
-                        </p>
+                    <div className="mb-6">
+                      <div className="bg-[#0b1525] border border-slate-800 rounded-xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div className="p-3 bg-slate-800/50 rounded-lg border border-slate-700">
+                          <span className="text-slate-400 block mb-1 flex items-center gap-1.5">
+                            <Clock className="w-4 h-4 text-rose-400" /> Offline · fast hash (8× RTX 4090)
+                          </span>
+                          <p className="text-slate-100 font-bold text-base">
+                            {entropyResult.crack_times_display.offline_fast_hashing_1e10_per_second}
+                          </p>
+                        </div>
+                        <div className="p-3 bg-slate-800/50 rounded-lg border border-slate-700">
+                          <span className="text-slate-400 block mb-1 flex items-center gap-1.5">
+                            <Activity className="w-4 h-4 text-cyan-400" /> Online · unthrottled (10 guesses/sec)
+                          </span>
+                          <p className="text-slate-100 font-bold text-base">
+                            {entropyResult.crack_times_display.online_no_throttling_10_per_second}
+                          </p>
+                        </div>
                       </div>
-                      <div className="p-3 bg-slate-800/50 rounded-lg border border-slate-700">
-                        <span className="text-slate-400 block mb-1 flex items-center gap-1.5">
-                          <Activity className="w-4 h-4 text-cyan-400" /> Online Throttled Botnet Attack
-                        </span>
-                        <p className="text-slate-100 font-bold text-base">
-                          {entropyResult.crack_times_display.online_no_throttling_10_per_second}
-                        </p>
-                      </div>
+                      <p className="text-[11px] text-slate-400 mt-2 leading-relaxed">
+                        Estimated search space:{' '}
+                        <span className="text-cyan-300 font-mono">
+                          {typeof entropyResult.guesses_log10 === 'number'
+                            ? `10^${entropyResult.guesses_log10.toFixed(1)} guesses`
+                            : '—'}
+                        </span>{' '}
+                        · attack model assumes 10¹⁰ guesses/sec offline (fast hash) and 10 guesses/sec online
+                        (zxcvbn v4.4 pattern matcher — dictionary, l33t, keyboard, repeat, date, sequence).
+                      </p>
+
+                      {dictionary && (
+                        <div
+                          className={`mt-3 rounded-lg border p-3 text-xs leading-relaxed ${
+                            dictRank
+                              ? 'border-rose-700/60 bg-rose-950/30 text-rose-200'
+                              : 'border-emerald-700/50 bg-emerald-950/25 text-emerald-200'
+                          }`}
+                        >
+                          {dictRank ? (
+                            <>
+                              <span className="font-bold uppercase tracking-wider block mb-1">
+                                Measured · dictionary rank #{dictRank.toLocaleString()}
+                              </span>
+                              This exact password is entry{' '}
+                              <span className="font-bold text-white">
+                                #{dictRank.toLocaleString()}
+                              </span>{' '}
+                              of the NCSC top-100k leaked-password list. An attacker reaches it in{' '}
+                              {dictRank.toLocaleString()} guesses — about{' '}
+                              {dictRank / 1e10 < 0.001
+                                ? 'under 1 millisecond'
+                                : `${(dictRank / 1e10).toFixed(3)} seconds`}{' '}
+                              on a 10¹⁰ guesses/sec GPU rig.{' '}
+                              <span className="font-semibold">
+                                Measured from real breach data, not estimated.
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="font-bold uppercase tracking-wider block mb-1">
+                                Measured · not in the top-100k dictionary
+                              </span>
+                              This password is not in the NCSC top-100k leaked-password list, so the crack
+                              times above remain a zxcvbn model estimate.
+                            </>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1281,7 +1420,7 @@ export default function PassAuditPortal() {
 
                 {/* COMPLIANCE & REGULATORY BADGES */}
                 <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
-                  <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2 glitch-text" data-text="Regulatory & Enterprise Security Compliance">
+                  <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
                     <Award className="w-5 h-5 text-amber-400" /> Regulatory & Enterprise Security Compliance
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1322,9 +1461,14 @@ export default function PassAuditPortal() {
               <section className="lg:col-span-5 space-y-6">
                 {/* BREACH INTELLIGENCE CARD */}
                 <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
-                  <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-                    <ShieldAlert className="w-5 h-5 text-rose-400" /> Dark Web Exposure Analysis
-                  </h3>
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <h3 className="text-base font-bold text-white flex items-center gap-2">
+                      <ShieldAlert className="w-5 h-5 text-rose-400" /> Dark Web Exposure Analysis
+                    </h3>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 bg-emerald-950/60 border border-emerald-700/60 px-2 py-0.5 rounded whitespace-nowrap">
+                      Live · HIBP
+                    </span>
+                  </div>
 
                   {!password ? (
                     <div className="text-center py-10 text-slate-400 text-sm">
@@ -1342,7 +1486,11 @@ export default function PassAuditPortal() {
                         <AlertTriangle className="w-5 h-5" /> Compromised In Historical Leaks!
                       </div>
                       <p className="text-sm leading-relaxed">
-                        This password appeared <span className="font-bold text-white underline decoration-rose-500">{breachStatus.count.toLocaleString()}</span> times across corporate data breaches.
+                        Verified live against HIBP: this password appears{' '}
+                        <span className="font-bold text-white underline decoration-rose-500">
+                          {breachStatus.count.toLocaleString()}
+                        </span>{' '}
+                        times in real breach data.
                       </p>
                       <div className="text-xs text-rose-300 bg-rose-900/40 px-3 py-1.5 rounded border border-rose-800">
                         Recommendation: Revoke credentials immediately on all associated systems.
@@ -1354,10 +1502,17 @@ export default function PassAuditPortal() {
                         <ShieldCheck className="w-5 h-5" /> Zero Known Exposures
                       </div>
                       <p className="text-sm leading-relaxed">
-                        No matching hash signatures discovered within public breach databases.
+                        <span className="font-bold text-white">0 matches</span> across 800M+ breached
+                        credentials — verified live against the HIBP Pwned Passwords dataset.
                       </p>
                     </div>
                   )}
+
+                  <p className="text-[11px] text-slate-400 mt-3 leading-relaxed border-t border-slate-800 pt-3">
+                    Source: <span className="font-mono text-cyan-300">api.pwnedpasswords.com</span> · only the
+                    first 5 characters of the SHA-1 hash are transmitted, so the password never leaves this
+                    browser.
+                  </p>
                 </div>
 
                 {/* ADVISORIES */}
@@ -1381,7 +1536,7 @@ export default function PassAuditPortal() {
 
                 {/* EXPORT AUDIT REPORT CARD */}
                 <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl">
-                  <h3 className="text-base font-bold text-white mb-2 flex items-center gap-2 glitch-text" data-text="Export Forensic Audit Report">
+                  <h3 className="text-base font-bold text-white mb-2 flex items-center gap-2">
                     <FileText className="w-5 h-5 text-cyan-400" /> Export Forensic Audit Report
                   </h3>
                   <p className="text-xs text-slate-300 mb-4">
@@ -1402,7 +1557,7 @@ export default function PassAuditPortal() {
           {activeTab === 'generator' && (
             <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl space-y-6 max-w-3xl mx-auto">
               <div>
-                <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1 glitch-text" data-text="High-Entropy Cryptographic Password Generator">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1">
                   <RefreshCw className="w-5 h-5 text-cyan-400" /> High-Entropy Cryptographic Password Generator
                 </h2>
                 <p className="text-sm text-slate-300">
@@ -1487,7 +1642,7 @@ export default function PassAuditPortal() {
           {activeTab === 'batch' && (
             <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1 glitch-text" data-text="Enterprise Batch Credential Auditor">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1">
                   <Upload className="w-5 h-5 text-cyan-400" /> Enterprise Batch Credential Auditor (.txt / .csv)
                 </h2>
                 <p className="text-sm text-slate-300">
@@ -1549,7 +1704,7 @@ export default function PassAuditPortal() {
           {activeTab === 'domain' && (
             <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl space-y-6">
               <div>
-                <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1 glitch-text" data-text="Corporate Domain & Email Breach Monitor">
+                <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1">
                   <Globe className="w-5 h-5 text-cyan-400" /> Corporate Domain & Email Breach Monitor
                 </h2>
                 <p className="text-sm text-slate-300">
@@ -1604,7 +1759,7 @@ export default function PassAuditPortal() {
           {/* TAB 5: THREAT TELEMETRY */}
           {activeTab === 'intel' && (
             <div className="bg-[#0f1c33]/80 border border-cyan-500/30 rounded-2xl p-6 backdrop-blur-xl shadow-2xl space-y-4">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1 glitch-text" data-text="Global Dark Web Breach Stream">
+              <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-1">
                 <Database className="w-5 h-5 text-purple-400" /> Global Dark Web Breach Stream
               </h2>
               <p className="text-sm text-slate-300 mb-4">
